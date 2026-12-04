@@ -1,7 +1,6 @@
 package fpuwrapper.fpnew
 
 import chisel3._
-import chisel3.util.HasBlackBoxResource
 import fpuwrapper.FloatType
 
 class FPNewBlackbox(
@@ -9,12 +8,9 @@ class FPNewBlackbox(
     lanes: Int,
     stages: Int,
     tagWidth: Int
-) extends BlackBox(
-      Map()
-    )
-    with HasBlackBoxResource {
+) extends ExtModule(Map()) {
   val fLen = floatType.width() * lanes
-  val io = IO(new Bundle {
+  val io = FlatIO(new Bundle {
     val clk_i = Input(Clock())
     val rst_ni = Input(Bool())
     val operands_i = Input(UInt((fLen * 3).W))
@@ -35,7 +31,7 @@ class FPNewBlackbox(
     val out_valid_o = Output(Bool())
     val out_ready_i = Input(Bool())
     val busy_o = Output(Bool())
-  }).suggestName("io")
+  })
 
   addResource(
     s"/fpnew/FPNewBlackbox_${floatType.kind().toString()}${lanes}l${stages}s.synth.v"
