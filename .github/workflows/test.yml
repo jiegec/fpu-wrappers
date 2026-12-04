@@ -4,6 +4,9 @@ on:
   push:
     branches: [ '**' ]
 
+env:
+  COURSIER_MIRRORS: ${{ github.workspace }}/.github/coursier-mirrors.properties
+
 jobs:
   test:
     runs-on: ubuntu-24.04
@@ -14,6 +17,15 @@ jobs:
           submodules: true
       - name: Install Nix
         uses: cachix/install-nix-action@v32
+      - name: Cache Mill
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/coursier
+            ~/.cache/mill
+          key: ${{ runner.os }}-mill-${{ hashFiles('build.mill', '.mill-version', 'shell.nix') }}
+          restore-keys: |
+            ${{ runner.os }}-mill-
       - name: Compile
         run: nix-shell --run 'mill fpu-wrappers.compile'
       - name: Test
