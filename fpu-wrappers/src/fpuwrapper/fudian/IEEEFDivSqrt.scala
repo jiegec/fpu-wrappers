@@ -61,7 +61,10 @@ class IEEEFDivSqrt(val floatType: FloatType, val lanes: Int) extends Module {
     val resultValidReg = RegInit(false.B)
     val done = Wire(Bool())
     div_sqrt.io.specialIO.out_ready := true.B
-    when(div_sqrt.io.specialIO.out_valid) {
+    // fudian asserts `out_valid` one cycle before the result and fflags
+    // registers are updated, so sample them one cycle later.
+    val outValid = RegNext(div_sqrt.io.specialIO.out_valid, false.B)
+    when(outValid) {
       resultReg := result
       exceptionReg := exception
       resultValidReg := true.B

@@ -1,8 +1,7 @@
-import mill._
-import mill.scalalib.publish._
-import scalalib._
-import scalafmt._
-import coursier.maven.MavenRepository
+package build
+
+import mill.*, scalalib.*, publish.*
+import mill.scalalib.scalafmt.*
 
 // learned from https://github.com/OpenXiangShan/fudian/blob/main/build.sc
 val defaultVersions = Map(
@@ -20,35 +19,33 @@ def getVersion(dep: String) = {
   val (org, ver, cross) = defaultVersions(dep)
   val version = sys.env.getOrElse(dep + "Version", ver)
   if (cross)
-    ivy"$org:::$dep:$version"
+    mvn"$org:::$dep:$version"
   else
-    ivy"$org::$dep:$version"
+    mvn"$org::$dep:$version"
 }
 
 trait CommonModule extends ScalaModule {
   def scalaVersion = commonScalaVersion
 
   // for snapshot dependencies
-  override def repositoriesTask = T.task {
-    super.repositoriesTask() ++ Seq(
-      MavenRepository("https://oss.sonatype.org/content/repositories/snapshots")
-    )
-  }
+  override def repositories = super.repositories() ++ Seq(
+    "https://oss.sonatype.org/content/repositories/snapshots"
+  )
 
   override def scalacOptions =
     Seq("-deprecation", "-feature", "-language:reflectiveCalls")
 }
 
-object hardfloat extends SbtModule with PublishModule {
+object hardfloat extends SbtModule, PublishModule {
   override def scalaVersion = commonScalaVersion
-  override def millSourcePath =
-    os.pwd / "thirdparty" / "berkeley-hardfloat" / "hardfloat"
+  override def moduleDir =
+    super.moduleDir / os.up / "thirdparty" / "berkeley-hardfloat" / "hardfloat"
 
-  override def ivyDeps = super.ivyDeps() ++ Agg(
+  override def mvnDeps = super.mvnDeps() ++ Seq(
     getVersion("chisel")
   )
 
-  override def scalacPluginIvyDeps = super.scalacPluginIvyDeps() ++ Agg(
+  override def scalacPluginMvnDeps = super.scalacPluginMvnDeps() ++ Seq(
     getVersion("chisel-plugin")
   )
 
@@ -80,15 +77,19 @@ object hardfloat extends SbtModule with PublishModule {
   )
 }
 
-object fudian extends CommonModule with PublishModule {
-  override def ivyDeps = super.ivyDeps() ++ Agg(
+object fudian extends CommonModule, PublishModule {
+  override def mvnDeps = super.mvnDeps() ++ Seq(
     getVersion("chisel"),
     getVersion("scalatest")
   )
 
-  override def millSourcePath = os.pwd / "thirdparty" / "fudian"
+  override def moduleDir = super.moduleDir / os.up / "thirdparty" / "fudian"
 
-  override def scalacPluginIvyDeps = super.scalacPluginIvyDeps() ++ Agg(
+  // Only the library sources are needed; the upstream test sources still use
+  // the old `chisel3.stage` API which no longer exists in Chisel 7.
+  override def sourcesFolders = Seq("src/main/scala")
+
+  override def scalacPluginMvnDeps = super.scalacPluginMvnDeps() ++ Seq(
     getVersion("chisel-plugin")
   )
 
@@ -104,25 +105,22 @@ object fudian extends CommonModule with PublishModule {
   )
 }
 
-object `fpu-wrappers`
-    extends CommonModule
-    with PublishModule
-    with ScalafmtModule {
-  override def ivyDeps = super.ivyDeps() ++ Agg(
+object `fpu-wrappers` extends CommonModule, PublishModule, ScalafmtModule {
+  override def mvnDeps = super.mvnDeps() ++ Seq(
     getVersion("chisel"),
     getVersion("spinalhdl-core"),
     getVersion("spinalhdl-lib")
   )
 
-  override def scalacPluginIvyDeps = super.scalacPluginIvyDeps() ++ Agg(
+  override def scalacPluginMvnDeps = super.scalacPluginMvnDeps() ++ Seq(
     getVersion("spinalhdl-idsl-plugin"),
     getVersion("chisel-plugin")
   )
 
   override def moduleDeps = super.moduleDeps ++ Seq(hardfloat, fudian)
 
-  object test extends ScalaTests with TestModule.ScalaTest {
-    override def ivyDeps = super.ivyDeps() ++ Agg(
+  object test extends ScalaTests, TestModule.ScalaTest {
+    override def mvnDeps = super.mvnDeps() ++ Seq(
       getVersion("scalatest")
     )
   }

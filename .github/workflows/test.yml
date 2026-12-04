@@ -7,19 +7,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-22.04
-    strategy:
-      matrix:
-        scala: [2.13.10]
-        jvm: [adopt@1.11]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           submodules: true
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - name: Setup Mill
         uses: jodersky/setup-mill@master
         with:
-          mill-version: 0.11.5
+          mill-version: 1.3.1
       - name: Setup nix env
         uses: JRMurr/direnv-nix-action@v4.2.0
       - name: Install simulators
