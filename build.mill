@@ -5,15 +5,15 @@ import mill.scalalib.scalafmt.*
 
 // learned from https://github.com/OpenXiangShan/fudian/blob/main/build.sc
 val defaultVersions = Map(
-  "chisel" -> ("org.chipsalliance", "7.3.0", false),
-  "chisel-plugin" -> ("org.chipsalliance", "7.3.0", true),
-  "scalatest" -> ("org.scalatest", "3.2.10", false),
-  "spinalhdl-core" -> ("com.github.spinalhdl", "1.13.0", false),
-  "spinalhdl-lib" -> ("com.github.spinalhdl", "1.13.0", false),
-  "spinalhdl-idsl-plugin" -> ("com.github.spinalhdl", "1.13.0", false)
+  "chisel" -> ("org.chipsalliance", "7.17.0", false),
+  "chisel-plugin" -> ("org.chipsalliance", "7.17.0", true),
+  "scalatest" -> ("org.scalatest", "3.2.20", false),
+  "spinalhdl-core" -> ("com.github.spinalhdl", "1.15.1", false),
+  "spinalhdl-lib" -> ("com.github.spinalhdl", "1.15.1", false),
+  "spinalhdl-idsl-plugin" -> ("com.github.spinalhdl", "1.15.1", false)
 )
 
-val commonScalaVersion = "2.13.17"
+val commonScalaVersion = "2.13.18"
 
 def getVersion(dep: String) = {
   val (org, ver, cross) = defaultVersions(dep)
