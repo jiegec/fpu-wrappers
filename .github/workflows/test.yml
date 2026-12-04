@@ -9,25 +9,12 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           submodules: true
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - name: Setup Mill
-        uses: jodersky/setup-mill@master
-        with:
-          mill-version: 1.3.1
-      - name: Setup nix env
-        uses: JRMurr/direnv-nix-action@v4.2.0
-      - name: Install simulators
-        run: sudo apt-get install -y verilator iverilog
-      - name: Install other dependencies
-        run: sudo apt-get install -y gcc libboost-dev z3
+      - name: Install Nix
+        uses: cachix/install-nix-action@v32
       - name: Compile
-        run: mill fpu-wrappers.compile
+        run: nix-shell --run 'mill fpu-wrappers.compile'
       - name: Test
-        run: mill fpu-wrappers.test
+        run: nix-shell --run 'mill fpu-wrappers.test'

@@ -1,12 +1,12 @@
-{ pkgs ? import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/e42377bbe5ef06ffec13eebf7949d72793ed66f9.tar.gz") {}
+{ pkgs ? import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/ddb397fda8b255035d717e1d2b9170f57a8edfc7.tar.gz") {}
 }:
 
 pkgs.mkShell {
   buildInputs = with pkgs; [
-    circt # 1.59.0
+    circt
     mill
     boost
-    verilog # iverilog
+    iverilog
     verilator
   ];
 }
