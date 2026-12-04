@@ -105,6 +105,33 @@ object fudian extends CommonModule, PublishModule {
   )
 }
 
+object yunsuan extends CommonModule, PublishModule {
+  override def moduleDir = super.moduleDir / os.up / "thirdparty" / "yunsuan"
+
+  override def sourcesFolders = Seq("src/main/scala")
+  override def resources = Task.Sources("src/main/resources")
+
+  override def mvnDeps = super.mvnDeps() ++ Seq(
+    getVersion("chisel"),
+    mvn"com.lihaoyi::sourcecode:0.4.4"
+  )
+
+  override def scalacPluginMvnDeps = super.scalacPluginMvnDeps() ++ Seq(
+    getVersion("chisel-plugin")
+  )
+
+  // publish
+  def publishVersion = "0.0.1"
+  def pomSettings = PomSettings(
+    description = artifactName(),
+    organization = "cn.org.openxiangshan",
+    url = "https://github.com/OpenXiangShan/YunSuan",
+    licenses = Seq(License.`Apache-2.0`),
+    versionControl = VersionControl.github("OpenXiangShan", "YunSuan"),
+    developers = Seq()
+  )
+}
+
 object `fpu-wrappers` extends CommonModule, PublishModule, ScalafmtModule {
   override def mvnDeps = super.mvnDeps() ++ Seq(
     getVersion("chisel"),
@@ -117,7 +144,7 @@ object `fpu-wrappers` extends CommonModule, PublishModule, ScalafmtModule {
     getVersion("chisel-plugin")
   )
 
-  override def moduleDeps = super.moduleDeps ++ Seq(hardfloat, fudian)
+  override def moduleDeps = super.moduleDeps ++ Seq(hardfloat, fudian, yunsuan)
 
   object test extends ScalaTests, TestModule.ScalaTest {
     override def mvnDeps = super.mvnDeps() ++ Seq(

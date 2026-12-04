@@ -2,6 +2,8 @@
 .bsp/
 .bloop/
 .direnv/
+.coursier/
+.vscode/
 target/
 project/project/
 test_run_dir/

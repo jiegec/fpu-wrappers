@@ -13,3 +13,6 @@
 [submodule "thirdparty/fudian"]
 	path = thirdparty/fudian
 	url = git@github.com:OpenXiangShan/fudian.git
+[submodule "thirdparty/yunsuan"]
+	path = thirdparty/yunsuan
+	url = git@github.com:OpenXiangShan/yunsuan.git

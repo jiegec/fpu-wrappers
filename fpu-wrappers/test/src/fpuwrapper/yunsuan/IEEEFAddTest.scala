@@ -1,0 +1,44 @@
+package fpuwrapper.yunsuan
+
+import chisel3._
+import chisel3.experimental.BundleLiterals._
+import chisel3.simulator.EphemeralSimulator._
+import fpuwrapper.FloatS
+import org.scalatest.freespec.AnyFreeSpec
+
+class IEEEFAddTest extends AnyFreeSpec {
+  for (stages <- 1 to 5) {
+    s"IEEEFAdd of ${stages} stages should work" in {
+      simulate(new IEEEFAdd(FloatS, 2, stages)) { dut =>
+        dut.clock.step(16)
+
+        def enqueueReq() = {
+          dut.io.req.valid.poke(true.B)
+          dut.clock.step(1)
+          dut.io.req.valid.poke(false.B)
+        }
+
+        def expectResp()(x: IEEEFAdd => Unit) = {
+          var cycles = 0
+          while (dut.io.resp.valid.peek().litToBoolean == false) {
+            dut.clock.step(1)
+            cycles += 1
+            assert(cycles < 100, "Response did not appear")
+          }
+          x(dut)
+          dut.clock.step(1)
+        }
+
+        dut.io.req.bits.a(0).poke("h40000000".U) // 2
+        dut.io.req.bits.b(0).poke("h40400000".U) // 3
+        dut.io.req.bits.a(1).poke("h40800000".U) // 4
+        dut.io.req.bits.b(1).poke("h40a00000".U) // 5
+        enqueueReq()
+        expectResp() { dut =>
+          dut.io.resp.bits.res(0).expect("h40a00000".U) // 5
+          dut.io.resp.bits.res(1).expect("h41100000".U) // 9
+        }
+      }
+    }
+  }
+}
