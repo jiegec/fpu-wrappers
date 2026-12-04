@@ -36,7 +36,7 @@ trait EmitChiselModule extends ChiselEmitVerilog {
           val moduleName = s"${name}_${floatName}${lanes}l${stages}s_${library}"
           val prefix = moduleName
           emit(
-            () =>  {
+            () => {
               withModulePrefix(prefix) {
                 genModule(floatType, lanes, stages)
               }

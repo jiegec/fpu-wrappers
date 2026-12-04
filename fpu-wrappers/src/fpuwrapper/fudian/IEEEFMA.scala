@@ -52,7 +52,7 @@ class FCMAPipe(val expWidth: Int, val precision: Int, val stages: Int)
 class IEEEFMA(
     floatType: FloatType,
     lanes: Int,
-    stages: Int,
+    stages: Int
 ) extends Module {
   val io = IO(new Bundle {
     val req = Flipped(Valid(new IEEEFMARequest(floatType, lanes)))
@@ -122,8 +122,7 @@ object IEEEFMASynth extends EmitChiselModule {
     val floatName = floatType.kind().toString()
     for (stages <- Seq(2, 3, 4)) {
       emitChisel(
-        (floatType, lanes, stages) =>
-          new IEEEFMA(floatType, lanes, stages),
+        (floatType, lanes, stages) => new IEEEFMA(floatType, lanes, stages),
         "IEEEFMA",
         "fudian",
         allStages = Seq(stages),

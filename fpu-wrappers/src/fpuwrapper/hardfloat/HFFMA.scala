@@ -20,7 +20,7 @@ class HFFMAResponse(val floatType: FloatType, val lanes: Int) extends Bundle {
 class HFFMA(
     floatType: FloatType,
     lanes: Int,
-    stages: Int,
+    stages: Int
 ) extends Module {
   val io = IO(new Bundle {
     val req = Flipped(Valid(new HFFMARequest(floatType, lanes)))
@@ -132,8 +132,7 @@ class HFFMA(
 
 object HFFMA extends EmitChiselModule {
   emitChisel(
-    (floatType, lanes, stages) =>
-      new HFFMA(floatType, lanes, stages),
+    (floatType, lanes, stages) => new HFFMA(floatType, lanes, stages),
     "HFFMA",
     "hardfloat"
   )
@@ -165,8 +164,7 @@ object HFFMABench extends EmitChiselModule with VivadoBench {
       for (lanes <- Seq(2)) {
         val floatName = floatType.kind().toString()
         emitChisel(
-          (floatType, lanes, stages) =>
-            new HFFMA(floatType, lanes, stages),
+          (floatType, lanes, stages) => new HFFMA(floatType, lanes, stages),
           moduleName,
           library,
           allStages = Seq(stages),

@@ -24,8 +24,11 @@ object Simulator extends PeekPokeAPI {
     override val commonCompilationSettings = CommonCompilationSettings()
     override val backendSpecificCompilationSettings =
       verilator.Backend.CompilationSettings(
-        traceStyle =
-          Some(verilator.Backend.CompilationSettings.TraceStyle(verilator.Backend.CompilationSettings.TraceKind.Vcd)),
+        traceStyle = Some(
+          verilator.Backend.CompilationSettings.TraceStyle(
+            verilator.Backend.CompilationSettings.TraceKind.Vcd
+          )
+        ),
         // for fpnew
         disabledWarnings = Seq(
           "UNOPTFLAT",

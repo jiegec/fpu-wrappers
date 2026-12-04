@@ -19,7 +19,7 @@ class IEEEFMAResponse(val floatType: FloatType, val lanes: Int) extends Bundle {
 class IEEEFMA(
     floatType: FloatType,
     lanes: Int,
-    stages: Int,
+    stages: Int
 ) extends Module {
   val io = IO(new Bundle {
     val req = Flipped(Valid(new IEEEFMARequest(floatType, lanes)))
@@ -137,8 +137,7 @@ class IEEEFMA(
 
 object IEEEFMA extends EmitChiselModule {
   emitChisel(
-    (floatType, lanes, stages) =>
-      new IEEEFMA(floatType, lanes, stages),
+    (floatType, lanes, stages) => new IEEEFMA(floatType, lanes, stages),
     "IEEEFMA",
     "hardfloat"
   )
@@ -149,8 +148,7 @@ object IEEEFMASynth extends EmitChiselModule {
     val floatName = floatType.kind().toString()
     for (stages <- Seq(4)) {
       emitChisel(
-        (floatType, lanes, stages) =>
-          new IEEEFMA(floatType, lanes, stages),
+        (floatType, lanes, stages) => new IEEEFMA(floatType, lanes, stages),
         "IEEEFMA",
         "hardfloat",
         allStages = Seq(stages),
