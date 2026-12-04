@@ -30,7 +30,7 @@ FPNewBlackbox$(SUFFIX).synth.v: FPNewBlackbox$(SUFFIX).preprocessed.v
 	yosys -p 'read_verilog -defer $^' -p 'hierarchy -top FPNewBlackbox' -p 'proc' -p 'opt' -p 'write_verilog -noattr $@'
 
 FPNewBlackbox$(SUFFIX).preprocessed.v: FPNewBlackbox$(SUFFIX).preprocessed.sv
-	~/sv2v/bin/sv2v $^ > $@
+	sv2v $^ > $@
 	sed -i '/\$$fatal/d' $@
 
 FPNewBlackbox$(SUFFIX).preprocessed.sv: Makefile $(VSRCS)
